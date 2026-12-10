@@ -1,3 +1,6 @@
+# 本地工具链（SDK / Gradle / 缓存 / debug keystore），体积大，不进仓库
+.local/
+
 # Gradle / Android
 .gradle/
 build/
@@ -11,7 +14,7 @@ captures/
 
 # 产物
 *.apk
-*.apk.idsig
+*.idsig
 *.aab
 *.jks
 *.keystore

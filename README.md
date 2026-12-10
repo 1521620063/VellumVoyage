@@ -50,13 +50,35 @@ app/src/main/java/com/han/velumvoyage/
 
 环境：JDK 17+、Android SDK（compileSdk 35、build-tools 35.0.0）。
 
-标准 Gradle 工程，Android Studio 打开即可；或者用仓库里的命令行脚本（不依赖 Gradle daemon）：
+**依赖尽量落在项目目录内**，全部收在 `.local/`（已 gitignore）：
+
+```
+.local/
+├── android-sdk/     Android SDK（platform-tools / platforms / build-tools）
+├── gradle/          Gradle 发行版
+├── gradle-home/     GRADLE_USER_HOME，依赖缓存都在这
+└── debug.keystore   签名用，没有现成的会自动生成
+```
+
+`env.ps1` 负责把 `ANDROID_HOME`、`GRADLE_USER_HOME`、`JAVA_HOME` 指向上面这些路径，并顺带套上本机代理。单独用某个脚本时会自动加载它；想在当前终端手动生效：
 
 ```powershell
+. .\env.ps1
+```
+
+两种构建方式：
+
+```powershell
+# 方式一：不走 Gradle daemon，直接用 SDK 命令行工具，最快
 pwsh -File build-apk.ps1
+
+# 方式二：走 Gradle（等价于 assembleDebug）
+pwsh -File gradle-build.ps1 assembleDebug
 ```
 
 产物 `VellumVoyage.apk`，debug 签名，自用足够；上架应用商店需换正式签名。
+
+Android Studio 打开工程时，`local.properties` 里的 `sdk.dir` 已指向 `.local/android-sdk`。
 
 ## 技术取舍
 
