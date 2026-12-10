@@ -2,4 +2,5 @@
 <resources>
     <string name="app_name">云笺渡</string>
     <string name="widget_name">云笺渡 · 待办</string>
+    <string name="tagline">花鱼有期，来日可渡</string>
 </resources>

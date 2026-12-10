@@ -3,35 +3,45 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#F4F7F3"
+    android:background="@color/bg_paper"
     android:fitsSystemWindows="true"
-    android:paddingLeft="16dp"
-    android:paddingRight="16dp"
-    android:paddingTop="18dp"
-    android:paddingBottom="12dp">
+    android:paddingLeft="20dp"
+    android:paddingRight="20dp"
+    android:paddingTop="30dp"
+    android:paddingBottom="18dp">
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="云笺渡"
-        android:textSize="27sp"
+        android:text="@string/app_name"
+        android:textSize="30sp"
         android:textStyle="bold"
-        android:textColor="#1F2A24" />
+        android:letterSpacing="0.06"
+        android:textColor="@color/ink" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:text="@string/tagline"
+        android:textSize="12sp"
+        android:letterSpacing="0.08"
+        android:textColor="@color/accent_gold" />
 
     <TextView
         android:id="@+id/subtitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="8dp"
         android:textSize="13sp"
-        android:textColor="#7C8B80"
+        android:textColor="@color/ink_soft"
         android:text="今天" />
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:layout_marginTop="14dp"
+        android:layout_marginTop="18dp"
         android:scrollbars="none">
 
         <LinearLayout
@@ -44,20 +54,22 @@
     <Button
         android:id="@+id/add"
         android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:layout_marginTop="10dp"
+        android:layout_height="54dp"
+        android:layout_marginTop="12dp"
         android:background="@drawable/bg_btn"
-        android:text="＋ 添加一件事"
+        android:text="＋ 记一件事"
         android:textAllCaps="false"
         android:textColor="#FFFFFF"
-        android:textSize="15sp" />
+        android:textSize="15sp"
+        android:letterSpacing="0.02" />
 
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="10dp"
         android:textSize="11sp"
-        android:textColor="#9AA79E"
+        android:textColor="@color/ink_faint"
         android:gravity="center"
+        android:lineSpacingExtra="2dp"
         android:text="桌面上长按空白处 → 小部件 → 云笺渡 · 待办，点条目即打卡" />
 </LinearLayout>

@@ -67,9 +67,9 @@ class MainActivity : Activity() {
             status.text = item.statusText
             status.setTextColor(
                 when {
-                    item.daysLeft < 0 -> Color.parseColor("#E5484D")
-                    item.daysLeft == 0 -> Color.parseColor("#F5A623")
-                    else -> Color.parseColor("#5B8C6E")
+                    item.daysLeft < 0 -> Color.parseColor("#C46457")
+                    item.daysLeft == 0 -> Color.parseColor("#D4944A")
+                    else -> Color.parseColor("#6E9B86")
                 }
             )
 
@@ -143,7 +143,7 @@ class MainActivity : Activity() {
         val tip = TextView(this).apply {
             text = "从你打卡的那天开始算，不是固定日期。晚浇一天，下次就整体往后挪一天。"
             textSize = 12f
-            setTextColor(Color.parseColor("#7C8B80"))
+            setTextColor(Color.parseColor("#6E6A5D"))
             setPadding(0, dp(10), 0, 0)
         }
         box.addView(tip)
@@ -197,6 +197,8 @@ class MainActivity : Activity() {
         }
         dlg.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
         dlg.show()
+        dlg.getButton(AlertDialog.BUTTON_POSITIVE)?.setTextColor(Color.parseColor("#46786A"))
+        dlg.getButton(AlertDialog.BUTTON_NEGATIVE)?.setTextColor(Color.parseColor("#6E6A5D"))
     }
 
     private fun askForPermissions() {

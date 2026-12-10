@@ -1,4 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_bg">#3E7C5B</color>
+    <!-- 素笺底色 -->
+    <color name="bg_paper">#F6F2EA</color>
+    <color name="bg_card">#FFFFFF</color>
+    <color name="bg_widget">#FBF7EF</color>
+    <color name="stroke_card">#EDE6D8</color>
+    <color name="stroke_warm">#E8DFCE</color>
+
+    <!-- 黛竹青主色 -->
+    <color name="primary">#46786A</color>
+    <color name="primary_dark">#376052</color>
+    <color name="primary_soft">#E7EFE9</color>
+
+    <!-- 淡金点缀 -->
+    <color name="accent_gold">#C2A268</color>
+
+    <!-- 墨色 -->
+    <color name="ink">#2C332D</color>
+    <color name="ink_soft">#6E6A5D</color>
+    <color name="ink_faint">#AAA293</color>
+
+    <!-- 状态色 -->
+    <color name="status_overdue">#C46457</color>
+    <color name="status_today">#D4944A</color>
+    <color name="status_ok">#6E9B86</color>
+
+    <color name="ic_bg">#46786A</color>
 </resources>

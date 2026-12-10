@@ -5,8 +5,11 @@
     android:orientation="horizontal"
     android:gravity="center_vertical"
     android:background="@drawable/bg_card"
-    android:padding="14dp"
-    android:layout_marginBottom="10dp">
+    android:paddingLeft="16dp"
+    android:paddingRight="14dp"
+    android:paddingTop="15dp"
+    android:paddingBottom="15dp"
+    android:layout_marginBottom="12dp">
 
     <LinearLayout
         android:layout_width="0dp"
@@ -20,36 +23,37 @@
             android:layout_height="wrap_content"
             android:textSize="16sp"
             android:textStyle="bold"
-            android:textColor="#1F2A24"
+            android:textColor="@color/ink"
             android:text="名称" />
 
         <TextView
             android:id="@+id/status"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
+            android:layout_marginTop="5dp"
             android:textSize="13sp"
             android:textStyle="bold"
-            android:textColor="#5B8C6E"
+            android:textColor="@color/status_ok"
             android:text="还有 3 天" />
 
         <TextView
             android:id="@+id/meta"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
+            android:layout_marginTop="3dp"
             android:textSize="11sp"
-            android:textColor="#9AA79E"
+            android:textColor="@color/ink_faint"
             android:text="每 3 天" />
     </LinearLayout>
 
     <Button
         android:id="@+id/done"
         android:layout_width="76dp"
-        android:layout_height="42dp"
-        android:background="@drawable/bg_btn"
+        android:layout_height="40dp"
+        android:layout_marginLeft="12dp"
+        android:background="@drawable/bg_done"
         android:text="完成"
         android:textAllCaps="false"
-        android:textColor="#FFFFFF"
+        android:textColor="@color/primary"
         android:textSize="14sp" />
 </LinearLayout>

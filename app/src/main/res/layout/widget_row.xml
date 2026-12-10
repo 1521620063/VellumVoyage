@@ -5,8 +5,8 @@
     android:layout_height="wrap_content"
     android:orientation="horizontal"
     android:gravity="center_vertical"
-    android:paddingTop="7dp"
-    android:paddingBottom="7dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp"
     android:paddingLeft="2dp"
     android:paddingRight="2dp">
 
@@ -18,16 +18,16 @@
         android:maxLines="1"
         android:ellipsize="end"
         android:textSize="14sp"
-        android:textColor="#1F2A24"
+        android:textColor="@color/ink"
         android:text="浇水 · 3天组" />
 
     <TextView
         android:id="@+id/w_status"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginLeft="8dp"
+        android:layout_marginLeft="10dp"
         android:textSize="12sp"
         android:textStyle="bold"
-        android:textColor="#7C8B80"
+        android:textColor="@color/ink_soft"
         android:text="3天后" />
 </LinearLayout>

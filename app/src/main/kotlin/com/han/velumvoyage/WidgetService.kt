@@ -34,9 +34,9 @@ class WidgetService : RemoteViewsService() {
 
             val d = it.daysLeft
             val (status, color) = when {
-                d < 0 -> "逾期${-d}天" to Color.parseColor("#E5484D")
-                d == 0 -> "今天" to Color.parseColor("#F5A623")
-                else -> "${d}天后" to Color.parseColor("#7C8B80")
+                d < 0 -> "逾期${-d}天" to Color.parseColor("#C46457")
+                d == 0 -> "今天" to Color.parseColor("#D4944A")
+                else -> "${d}天后" to Color.parseColor("#6E9B86")
             }
             rv.setTextViewText(R.id.w_status, status)
             rv.setTextColor(R.id.w_status, color)
