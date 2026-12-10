@@ -1,75 +1,103 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
     android:background="@drawable/bg_paper"
-    android:fitsSystemWindows="true"
-    android:paddingLeft="20dp"
-    android:paddingRight="20dp"
-    android:paddingTop="30dp"
-    android:paddingBottom="18dp">
+    android:fitsSystemWindows="true">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/app_name"
-        android:textSize="32sp"
-        android:textStyle="bold"
-        android:letterSpacing="0.08"
-        android:textColor="@color/ink" />
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+    <!-- 意境装饰层：疏竹在右上，远山在右下，均为低透明度矢量，不干扰阅读与点击 -->
+    <ImageView
+        android:layout_width="150dp"
+        android:layout_height="225dp"
+        android:layout_gravity="top|end"
         android:layout_marginTop="8dp"
-        android:text="@string/tagline"
-        android:textSize="12sp"
-        android:letterSpacing="0.08"
-        android:textColor="@color/accent_gold" />
+        android:layout_marginEnd="4dp"
+        android:alpha="0.55"
+        android:scaleType="fitStart"
+        android:src="@drawable/deco_bamboo"
+        android:contentDescription="@null" />
 
-    <TextView
-        android:id="@+id/subtitle"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:textSize="13sp"
-        android:textColor="@color/ink_soft"
-        android:text="今天" />
+    <ImageView
+        android:layout_width="290dp"
+        android:layout_height="145dp"
+        android:layout_gravity="bottom|end"
+        android:layout_marginBottom="4dp"
+        android:layout_marginEnd="0dp"
+        android:alpha="0.6"
+        android:scaleType="fitEnd"
+        android:src="@drawable/deco_hills"
+        android:contentDescription="@null" />
 
-    <ScrollView
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:layout_marginTop="18dp"
-        android:scrollbars="none">
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingLeft="20dp"
+        android:paddingRight="20dp"
+        android:paddingTop="30dp"
+        android:paddingBottom="18dp">
 
-        <LinearLayout
-            android:id="@+id/list"
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/app_name"
+            android:textSize="32sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.08"
+            android:textColor="@color/ink" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/tagline"
+            android:textSize="12sp"
+            android:letterSpacing="0.08"
+            android:textColor="@color/accent_gold" />
+
+        <TextView
+            android:id="@+id/subtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textSize="13sp"
+            android:textColor="@color/ink_soft"
+            android:text="今天" />
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:layout_marginTop="18dp"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/list"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </ScrollView>
+
+        <Button
+            android:id="@+id/add"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_btn"
+            android:text="＋ 记一件事"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textSize="15sp"
+            android:letterSpacing="0.02" />
+
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical" />
-    </ScrollView>
-
-    <Button
-        android:id="@+id/add"
-        android:layout_width="match_parent"
-        android:layout_height="54dp"
-        android:layout_marginTop="12dp"
-        android:background="@drawable/bg_btn"
-        android:text="＋ 记一件事"
-        android:textAllCaps="false"
-        android:textColor="#FFFFFF"
-        android:textSize="15sp"
-        android:letterSpacing="0.02" />
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:textSize="11sp"
-        android:textColor="@color/ink_faint"
-        android:gravity="center"
-        android:lineSpacingExtra="2dp"
-        android:text="桌面上长按空白处 → 小部件 → 云笺渡 · 待办，点条目即打卡" />
-</LinearLayout>
+            android:layout_marginTop="10dp"
+            android:textSize="11sp"
+            android:textColor="@color/ink_faint"
+            android:gravity="center"
+            android:lineSpacingExtra="2dp"
+            android:text="桌面上长按空白处 → 小部件 → 云笺渡 · 待办，点条目即打卡" />
+    </LinearLayout>
+</FrameLayout>

@@ -1,0 +1,59 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="220dp"
+    android:height="330dp"
+    android:viewportWidth="240"
+    android:viewportHeight="360">
+
+    <!-- 竹竿 -->
+    <path
+        android:strokeColor="#2646786A"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:pathData="M78,356 C74,260 82,160 76,64" />
+    <path
+        android:strokeColor="#1E46786A"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:pathData="M78,210 C108,188 128,172 150,150" />
+    <path
+        android:strokeColor="#1E46786A"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:pathData="M77,150 C56,132 44,116 34,96" />
+
+    <!-- 竹叶：右上一组 -->
+    <path
+        android:fillColor="#2E46786A"
+        android:pathData="M150,150 Q184,128 214,124 Q186,140 158,158 Z" />
+    <path
+        android:fillColor="#2646786A"
+        android:pathData="M150,150 Q176,156 198,172 Q172,168 152,160 Z" />
+    <path
+        android:fillColor="#2246786A"
+        android:pathData="M150,150 Q160,120 166,96 Q154,120 148,146 Z" />
+
+    <!-- 竹叶：左上一组 -->
+    <path
+        android:fillColor="#2646786A"
+        android:pathData="M34,96 Q12,76 -6,72 Q16,88 32,104 Z" />
+    <path
+        android:fillColor="#2246786A"
+        android:pathData="M34,96 Q24,66 20,44 Q30,66 38,92 Z" />
+    <path
+        android:fillColor="#1E46786A"
+        android:pathData="M34,96 Q56,80 74,74 Q56,90 38,100 Z" />
+
+    <!-- 竹竿节痕 -->
+    <path
+        android:strokeColor="#1A46786A"
+        android:strokeWidth="2"
+        android:pathData="M73,286 L83,284" />
+    <path
+        android:strokeColor="#1A46786A"
+        android:strokeWidth="2"
+        android:pathData="M72,226 L82,224" />
+    <path
+        android:strokeColor="#1A46786A"
+        android:strokeWidth="2"
+        android:pathData="M73,166 L83,164" />
+</vector>

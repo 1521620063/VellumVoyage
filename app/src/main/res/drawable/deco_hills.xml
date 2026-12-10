@@ -1,0 +1,33 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="160dp"
+    android:viewportWidth="480"
+    android:viewportHeight="240">
+
+    <!-- 后山剪影 -->
+    <path
+        android:fillColor="#146E9B86"
+        android:pathData="M0,150 Q90,74 180,128 Q250,168 320,116 Q400,64 480,120 L480,240 L0,240 Z" />
+
+    <!-- 前山剪影 -->
+    <path
+        android:fillColor="#1046786A"
+        android:pathData="M0,188 Q130,128 250,172 Q360,210 480,158 L480,240 L0,240 Z" />
+
+    <!-- 几笔水纹 -->
+    <path
+        android:strokeColor="#1AAAA293"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:pathData="M70,208 Q110,200 150,208" />
+    <path
+        android:strokeColor="#16AAA293"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:pathData="M230,216 Q270,208 310,216" />
+    <path
+        android:strokeColor="#12AAA293"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:pathData="M360,204 Q392,198 424,204" />
+</vector>
