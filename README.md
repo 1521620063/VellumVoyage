@@ -32,7 +32,7 @@
 ## 项目结构
 
 ```
-app/src/main/java/com/han/velumvoyage/
+app/src/main/kotlin/com/han/velumvoyage/
 ├── Item.kt            数据模型与日期计算（daysLeft / nextDue / nextDueMillis）
 ├── ItemStore.kt       SharedPreferences 持久化；seed() 是首次启动的默认六项
 ├── Alarms.kt          AlarmManager 精确闹钟排期

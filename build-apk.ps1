@@ -61,7 +61,7 @@ $rJava = Get-ChildItem $Gen -Recurse -Filter *.java | ForEach-Object { $_.FullNa
     -classpath $Jar -d $Cls $rJava
 if ($LASTEXITCODE -ne 0) { throw "R.java 编译失败" }
 
-$ktSources = Get-ChildItem (Join-Path $Proj "java") -Recurse -Filter *.kt | ForEach-Object { $_.FullName }
+$ktSources = Get-ChildItem (Join-Path $Proj "kotlin") -Recurse -Filter *.kt | ForEach-Object { $_.FullName }
 $cp = "$Jar;$Cls;$Stdlib"
 # 直接用 java 调编译器主类，绕开 kotlinc.bat（批处理会把分号 classpath 拆成多个参数）
 $compilerJar = Join-Path $KotlinHome "lib\kotlin-compiler.jar"
