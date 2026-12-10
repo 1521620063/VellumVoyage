@@ -32,8 +32,11 @@ object Widgets {
         rv.setRemoteAdapter(R.id.widget_list, svc)
         rv.setEmptyView(R.id.widget_list, R.id.widget_empty)
 
-        // 点条目 = 打卡。fill-in 需要 mutable 的 template
-        val doneTpl = Intent(c, WidgetProvider::class.java).setAction(WidgetProvider.ACTION_DONE)
+        // 点条目 = 打卡。fill-in 需要 mutable 的 template。
+        // 目标指向 exported=false 的 AlarmReceiver：PendingIntent 以本应用身份发送，
+        // 非导出组件照常收到；而第三方 App 无法伪造显式广播到非导出组件，防止被恶意打卡
+        val doneTpl = Intent(c, AlarmReceiver::class.java)
+            .setAction(AlarmReceiver.ACTION_DONE)
         val tpl = PendingIntent.getBroadcast(
             c, 1000, doneTpl,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
