@@ -70,11 +70,20 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textSize="10sp"
+            android:textColor="@color/ink_faint"
+            android:gravity="center"
+            android:text="云笺渡 v1.0" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:textSize="11sp"
             android:textColor="@color/ink_faint"
             android:gravity="center"
             android:lineSpacingExtra="2dp"
-            android:text="桌面上长按空白处 → 小部件 → 云笺渡 · 待办，点条目即打卡" />
+            android:text="桌面上长按空白处 → 小部件 → 安卓小部件 → 云笺渡 · 待办，点条目即打卡" />
     </LinearLayout>
 </FrameLayout>
