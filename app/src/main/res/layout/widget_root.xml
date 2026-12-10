@@ -5,14 +5,12 @@
     android:background="@drawable/bg_widget"
     android:padding="14dp">
 
-    <!-- 右上角一小枝疏竹，与主界面呼应 -->
+    <!-- 意境背景位图，按比例裁满，不拉伸变形 -->
     <ImageView
-        android:layout_width="64dp"
-        android:layout_height="96dp"
-        android:layout_gravity="top|end"
-        android:alpha="0.4"
-        android:scaleType="fitStart"
-        android:src="@drawable/deco_bamboo"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop"
+        android:src="@drawable/bg_widget_scene"
         android:contentDescription="@null" />
 
     <LinearLayout

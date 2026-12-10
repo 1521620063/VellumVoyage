@@ -2,31 +2,8 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_paper"
+    android:background="@drawable/bg_main_scene"
     android:fitsSystemWindows="true">
-
-    <!-- 意境装饰层：疏竹在右上，远山在右下，均为低透明度矢量，不干扰阅读与点击 -->
-    <ImageView
-        android:layout_width="150dp"
-        android:layout_height="225dp"
-        android:layout_gravity="top|end"
-        android:layout_marginTop="8dp"
-        android:layout_marginEnd="4dp"
-        android:alpha="0.55"
-        android:scaleType="fitStart"
-        android:src="@drawable/deco_bamboo"
-        android:contentDescription="@null" />
-
-    <ImageView
-        android:layout_width="290dp"
-        android:layout_height="145dp"
-        android:layout_gravity="bottom|end"
-        android:layout_marginBottom="4dp"
-        android:layout_marginEnd="0dp"
-        android:alpha="0.6"
-        android:scaleType="fitEnd"
-        android:src="@drawable/deco_hills"
-        android:contentDescription="@null" />
 
     <LinearLayout
         android:layout_width="match_parent"
