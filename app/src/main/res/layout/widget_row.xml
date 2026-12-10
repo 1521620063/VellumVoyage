@@ -5,10 +5,10 @@
     android:layout_height="wrap_content"
     android:orientation="horizontal"
     android:gravity="center_vertical"
-    android:paddingTop="8dp"
-    android:paddingBottom="8dp"
-    android:paddingLeft="2dp"
-    android:paddingRight="2dp">
+    android:paddingTop="9dp"
+    android:paddingBottom="9dp"
+    android:paddingLeft="4dp"
+    android:paddingRight="4dp">
 
     <TextView
         android:id="@+id/w_name"
@@ -26,8 +26,13 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginLeft="10dp"
-        android:textSize="12sp"
+        android:paddingLeft="12dp"
+        android:paddingRight="12dp"
+        android:paddingTop="5dp"
+        android:paddingBottom="5dp"
+        android:background="@drawable/bg_chip_ok"
+        android:textSize="11sp"
         android:textStyle="bold"
-        android:textColor="@color/ink_soft"
+        android:textColor="@color/status_ok"
         android:text="3天后" />
 </LinearLayout>

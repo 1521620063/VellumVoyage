@@ -25,5 +25,10 @@
     <color name="status_today">#D4944A</color>
     <color name="status_ok">#6E9B86</color>
 
+    <!-- 状态胶囊浅底 -->
+    <color name="chip_overdue_bg">#F8E8E5</color>
+    <color name="chip_today_bg">#FBEEDD</color>
+    <color name="chip_ok_bg">#E7EFE9</color>
+
     <color name="ic_bg">#46786A</color>
 </resources>

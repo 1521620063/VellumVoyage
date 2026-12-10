@@ -39,8 +39,8 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:layout_marginTop="8dp"
-        android:divider="@null"
-        android:dividerHeight="0dp"
+        android:divider="@drawable/divider_line"
+        android:dividerHeight="1dp"
         android:scrollbars="none"
         android:fastScrollEnabled="false" />
 

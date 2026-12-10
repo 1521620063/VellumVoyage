@@ -32,13 +32,14 @@ class WidgetService : RemoteViewsService() {
             rv.setTextViewText(R.id.w_name, it.name)
 
             val d = it.daysLeft
-            val (status, colorRes) = when {
-                d < 0 -> "逾期${-d}天" to R.color.status_overdue
-                d == 0 -> "今天" to R.color.status_today
-                else -> "${d}天后" to R.color.status_ok
+            val (status, colorRes, chipRes) = when {
+                d < 0 -> Triple("逾期${-d}天", R.color.status_overdue, R.drawable.bg_chip_overdue)
+                d == 0 -> Triple("今天", R.color.status_today, R.drawable.bg_chip_today)
+                else -> Triple("${d}天后", R.color.status_ok, R.drawable.bg_chip_ok)
             }
             rv.setTextViewText(R.id.w_status, status)
             rv.setTextColor(R.id.w_status, ctx.getColor(colorRes))
+            rv.setInt(R.id.w_status, "setBackgroundResource", chipRes)
 
             val fill = Intent().putExtra("id", it.id)
             rv.setOnClickFillInIntent(R.id.widget_row_root, fill)
