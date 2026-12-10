@@ -39,6 +39,12 @@ object ItemStore {
 
     fun byId(ctx: Context, id: Long): Item? = load(ctx).firstOrNull { it.id == id }
 
+    /**
+     * 新事项 id：现有最大 id + 1。
+     * 保持小整数，避免毫秒时间戳在 PendingIntent requestCode 的 31 位截断下发生碰撞。
+     */
+    fun nextId(ctx: Context): Long = (load(ctx).maxOfOrNull { it.id } ?: 0L) + 1L
+
     /** 打卡：把"上次完成日"设成今天，下次自动从今天往后推 intervalDays 天 */
     @Synchronized
     fun markDone(ctx: Context, id: Long) {
@@ -50,6 +56,7 @@ object ItemStore {
             }
         }
         save(ctx, list)
+        Alarms.cancel(ctx, id)
         Alarms.rescheduleAll(ctx)
         Widgets.refresh(ctx)
     }
@@ -60,16 +67,19 @@ object ItemStore {
         val idx = list.indexOfFirst { it.id == item.id }
         if (idx >= 0) list[idx] = item else list.add(item)
         save(ctx, list)
+        // 编辑过的事项（含仍逾期的）必须重排，先撤掉旧排期
+        Alarms.cancel(ctx, item.id)
         Alarms.rescheduleAll(ctx)
         Widgets.refresh(ctx)
     }
 
     @Synchronized
     fun remove(ctx: Context, id: Long) {
+        // 先取消该事项的闹钟，再从存储删除；顺序反了会残留系统闹钟
+        Alarms.cancel(ctx, id)
         val list = load(ctx)
         list.removeAll { it.id == id }
         save(ctx, list)
-        Alarms.cancelAll(ctx)
         Alarms.rescheduleAll(ctx)
         Widgets.refresh(ctx)
     }

@@ -7,7 +7,6 @@ import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -66,11 +65,13 @@ class MainActivity : Activity() {
             meta.text = item.metaText
             status.text = item.statusText
             status.setTextColor(
-                when {
-                    item.daysLeft < 0 -> Color.parseColor("#C46457")
-                    item.daysLeft == 0 -> Color.parseColor("#D4944A")
-                    else -> Color.parseColor("#6E9B86")
-                }
+                getColor(
+                    when {
+                        item.daysLeft < 0 -> R.color.status_overdue
+                        item.daysLeft == 0 -> R.color.status_today
+                        else -> R.color.status_ok
+                    }
+                )
             )
 
             done.setOnClickListener {
@@ -143,7 +144,7 @@ class MainActivity : Activity() {
         val tip = TextView(this).apply {
             text = "从你打卡的那天开始算，不是固定日期。晚浇一天，下次就整体往后挪一天。"
             textSize = 12f
-            setTextColor(Color.parseColor("#6E6A5D"))
+            setTextColor(getColor(R.color.ink_soft))
             setPadding(0, dp(10), 0, 0)
         }
         box.addView(tip)
@@ -182,7 +183,7 @@ class MainActivity : Activity() {
 
                 val item = editing ?: Item()
                 if (editing == null) {
-                    item.id = System.currentTimeMillis()
+                    item.id = ItemStore.nextId(this)
                     item.lastDoneEpochDay = LocalDate.now().toEpochDay().toInt()
                 }
                 item.name = name
@@ -197,8 +198,8 @@ class MainActivity : Activity() {
         }
         dlg.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
         dlg.show()
-        dlg.getButton(AlertDialog.BUTTON_POSITIVE)?.setTextColor(Color.parseColor("#46786A"))
-        dlg.getButton(AlertDialog.BUTTON_NEGATIVE)?.setTextColor(Color.parseColor("#6E6A5D"))
+        dlg.getButton(AlertDialog.BUTTON_POSITIVE)?.setTextColor(getColor(R.color.primary))
+        dlg.getButton(AlertDialog.BUTTON_NEGATIVE)?.setTextColor(getColor(R.color.ink_soft))
     }
 
     private fun askForPermissions() {

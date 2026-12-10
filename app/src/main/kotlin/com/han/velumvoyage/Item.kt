@@ -32,7 +32,7 @@ data class Item(
     val statusText: String
         get() = when {
             daysLeft < 0 -> "逾期 ${-daysLeft} 天"
-            daysLeft == 0 -> "今天要浇/喂"
+            daysLeft == 0 -> "今天该做了"
             daysLeft == 1 -> "明天"
             else -> "$daysLeft 天后"
         }

@@ -2,7 +2,6 @@ package com.han.velumvoyage
 
 import android.content.Context
 import android.content.Intent
-import android.graphics.Color
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService
 
@@ -33,13 +32,13 @@ class WidgetService : RemoteViewsService() {
             rv.setTextViewText(R.id.w_name, it.name)
 
             val d = it.daysLeft
-            val (status, color) = when {
-                d < 0 -> "逾期${-d}天" to Color.parseColor("#C46457")
-                d == 0 -> "今天" to Color.parseColor("#D4944A")
-                else -> "${d}天后" to Color.parseColor("#6E9B86")
+            val (status, colorRes) = when {
+                d < 0 -> "逾期${-d}天" to R.color.status_overdue
+                d == 0 -> "今天" to R.color.status_today
+                else -> "${d}天后" to R.color.status_ok
             }
             rv.setTextViewText(R.id.w_status, status)
-            rv.setTextColor(R.id.w_status, color)
+            rv.setTextColor(R.id.w_status, ctx.getColor(colorRes))
 
             val fill = Intent().putExtra("id", it.id)
             rv.setOnClickFillInIntent(R.id.widget_row_root, fill)

@@ -20,6 +20,7 @@ class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent?) {
         intent ?: return
         val id = intent.getLongExtra("id", -1L)
+        if (id <= 0) return
 
         if (ACTION_DONE == intent.action) {
             ItemStore.markDone(ctx, id)
@@ -29,6 +30,8 @@ class AlarmReceiver : BroadcastReceiver() {
         }
 
         val it = ItemStore.byId(ctx, id) ?: return
+        // 已打卡（或残留闹钟迟到）就不再打扰；逾期链条也到此为止
+        if (it.daysLeft > 0) return
         notify(ctx, it)
         Alarms.scheduleNextDay(ctx, it)
         Widgets.refresh(ctx)
@@ -36,6 +39,8 @@ class AlarmReceiver : BroadcastReceiver() {
 
     private fun notify(ctx: Context, it: Item) {
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
+        // 用户关了通知（含 API 33+ 拒绝授权）就别白构建
+        if (!nm.areNotificationsEnabled()) return
 
         val ch = NotificationChannel(CHANNEL, "云笺渡提醒", NotificationManager.IMPORTANCE_HIGH)
         ch.description = "该浇水、喂鱼或换水时提醒"
@@ -51,8 +56,9 @@ class AlarmReceiver : BroadcastReceiver() {
         val done = Intent(ctx, AlarmReceiver::class.java)
             .setAction(ACTION_DONE)
             .putExtra("id", it.id)
+        // 与提醒闹钟的 requestCode 空间错开，避免同组件广播互相顶掉
         val donePi = PendingIntent.getBroadcast(
-            ctx, ((it.id + 7) and 0x7fffffff).toInt(), done,
+            ctx, ((it.id + 1_000_000L) and 0x7fffffff).toInt(), done,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 

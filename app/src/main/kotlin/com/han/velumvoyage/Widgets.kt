@@ -16,14 +16,11 @@ object Widgets {
         val cn = ComponentName(c, WidgetProvider::class.java)
         val ids = m.getAppWidgetIds(cn)
         if (ids.isEmpty()) return
+        // onUpdate 里已经做了绑定 + notifyAppWidgetViewDataChanged，这里只发广播，避免双重刷新
         val i = Intent(c, WidgetProvider::class.java)
             .setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE)
             .putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids)
         c.sendBroadcast(i)
-        try {
-            m.notifyAppWidgetViewDataChanged(ids, R.id.widget_list)
-        } catch (_: Exception) {
-        }
     }
 
     fun bind(c: Context, m: AppWidgetManager, widgetId: Int) {
