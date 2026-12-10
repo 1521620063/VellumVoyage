@@ -1,6 +1,6 @@
-# 云笺渡 APK 构建脚本（不依赖 Gradle daemon，直接用 Android SDK 命令行工具）
+# 云笺渡 APK 构建脚本（不依赖 Gradle daemon，直接用命令行工具链）
 # 用法: pwsh -File build-apk.ps1
-# 工具链全部指向项目内 .local 目录，不碰系统盘
+# 工具链全部指向项目内 .local 目录，不碰系统盘；Kotlin 用本地 kotlinc 编译
 
 $ErrorActionPreference = "Stop"
 
@@ -23,6 +23,10 @@ $Jar = Join-Path $PlatDir.FullName "android.jar"
 if (-not $env:JAVA_HOME) { throw "找不到 JDK，请设置 JAVA_HOME" }
 $JavaHome = $env:JAVA_HOME
 
+$KotlinHome = $env:KOTLIN_HOME
+if (-not $KotlinHome -or -not (Test-Path $KotlinHome)) { throw "找不到 Kotlin 编译器，请检查 .local\kotlin" }
+$Stdlib = Join-Path $KotlinHome "lib\kotlin-stdlib.jar"
+
 $Proj = Join-Path $Root "app\src\main"
 $Out  = Join-Path $Root "build-manual"
 $Gen  = Join-Path $Out "gen"
@@ -34,6 +38,7 @@ New-Item -ItemType Directory -Force -Path $Gen, $Cls, $Dex | Out-Null
 
 Write-Host ("SDK         = " + $Sdk)
 Write-Host ("build-tools = " + $BtDir.Name)
+Write-Host ("Kotlin      = " + (Split-Path $KotlinHome -Leaf))
 
 Write-Host "1/6 编译资源 (aapt2 compile)"
 & (Join-Path $Bt "aapt2.exe") compile --dir (Join-Path $Proj "res") -o (Join-Path $Out "res.zip")
@@ -50,17 +55,24 @@ Write-Host "2/6 链接资源并生成 R.java (aapt2 link)"
     --auto-add-overlay
 if ($LASTEXITCODE -ne 0) { throw "aapt2 link 失败" }
 
-Write-Host "3/6 编译 Java"
-$sources = @()
-$sources += Get-ChildItem (Join-Path $Proj "java") -Recurse -Filter *.java | ForEach-Object { $_.FullName }
-$sources += Get-ChildItem $Gen -Recurse -Filter *.java | ForEach-Object { $_.FullName }
+Write-Host "3/6 先编译 R.java，再用 kotlinc 编译 Kotlin"
+$rJava = Get-ChildItem $Gen -Recurse -Filter *.java | ForEach-Object { $_.FullName }
 & (Join-Path $JavaHome "bin\javac.exe") -encoding UTF-8 --release 11 -nowarn `
-    -classpath $Jar -d $Cls $sources
-if ($LASTEXITCODE -ne 0) { throw "javac 失败" }
+    -classpath $Jar -d $Cls $rJava
+if ($LASTEXITCODE -ne 0) { throw "R.java 编译失败" }
 
-Write-Host "4/6 转 dex (d8)"
+$ktSources = Get-ChildItem (Join-Path $Proj "java") -Recurse -Filter *.kt | ForEach-Object { $_.FullName }
+$cp = "$Jar;$Cls;$Stdlib"
+# 直接用 java 调编译器主类，绕开 kotlinc.bat（批处理会把分号 classpath 拆成多个参数）
+$compilerJar = Join-Path $KotlinHome "lib\kotlin-compiler.jar"
+& (Join-Path $JavaHome "bin\java.exe") -cp $compilerJar `
+    org.jetbrains.kotlin.cli.jvm.K2JVMCompiler `
+    -classpath $cp -jvm-target 11 -nowarn -d $Cls $ktSources
+if ($LASTEXITCODE -ne 0) { throw "kotlinc 编译失败" }
+
+Write-Host "4/6 转 dex (d8，含 kotlin-stdlib)"
 $classFiles = Get-ChildItem $Cls -Recurse -Filter *.class | ForEach-Object { $_.FullName }
-& (Join-Path $Bt "d8.bat") --release --min-api 26 --lib $Jar --output $Dex $classFiles
+& (Join-Path $Bt "d8.bat") --release --min-api 26 --lib $Jar --output $Dex $classFiles $Stdlib
 if ($LASTEXITCODE -ne 0) { throw "d8 失败" }
 
 Write-Host "5/6 组装 APK"

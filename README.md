@@ -33,18 +33,18 @@
 
 ```
 app/src/main/java/com/han/velumvoyage/
-├── Item.java          数据模型与日期计算（daysLeft / nextDue / nextDueMillis）
-├── ItemStore.java     SharedPreferences 持久化；seed() 是首次启动的默认六项
-├── Alarms.java        AlarmManager 精确闹钟排期
-├── AlarmReceiver.java 到点通知（带「已完成」动作）
-├── BootReceiver.java  重启 / 覆盖安装 / 改时间后重建闹钟
-├── MainActivity.java  清单界面，长按行可编辑或删除
-├── WidgetProvider.java 小部件入口，处理条目点击 ACTION_DONE
-├── WidgetService.java  RemoteViewsService，小部件列表工厂
-└── Widgets.java       刷新小部件的公共封装
+├── Item.kt            数据模型与日期计算（daysLeft / nextDue / nextDueMillis）
+├── ItemStore.kt       SharedPreferences 持久化；seed() 是首次启动的默认六项
+├── Alarms.kt          AlarmManager 精确闹钟排期
+├── AlarmReceiver.kt    到点通知（带「已完成」动作）
+├── BootReceiver.kt    重启 / 覆盖安装 / 改时间后重建闹钟
+├── MainActivity.kt    清单界面，长按行可编辑或删除
+├── WidgetProvider.kt   小部件入口，处理条目点击 ACTION_DONE
+├── WidgetService.kt    RemoteViewsService，小部件列表工厂
+└── Widgets.kt          刷新小部件的公共封装
 ```
 
-想改默认项、文案、配色，改这几处就够。界面是纯 `RemoteViews` + 原生 View，无第三方依赖。
+想改默认项、文案、配色，改这几处就够。界面是纯 `RemoteViews` + 原生 View，无第三方依赖；语言为 Kotlin。
 
 ## 构建
 
@@ -57,10 +57,11 @@ app/src/main/java/com/han/velumvoyage/
 ├── android-sdk/     Android SDK（platform-tools / platforms / build-tools）
 ├── gradle/          Gradle 发行版
 ├── gradle-home/     GRADLE_USER_HOME，依赖缓存都在这
+├── kotlin/          Kotlin 编译器与 kotlin-stdlib.jar
 └── debug.keystore   签名用，没有现成的会自动生成
 ```
 
-`env.ps1` 负责把 `ANDROID_HOME`、`GRADLE_USER_HOME`、`JAVA_HOME` 指向上面这些路径，并顺带套上本机代理。单独用某个脚本时会自动加载它；想在当前终端手动生效：
+`env.ps1` 负责把 `ANDROID_HOME`、`GRADLE_USER_HOME`、`KOTLIN_HOME`、`JAVA_HOME` 指向上面这些路径，并顺带套上本机代理。单独用某个脚本时会自动加载它；想在当前终端手动生效：
 
 ```powershell
 . .\env.ps1
@@ -69,12 +70,14 @@ app/src/main/java/com/han/velumvoyage/
 两种构建方式：
 
 ```powershell
-# 方式一：不走 Gradle daemon，直接用 SDK 命令行工具，最快
+# 方式一：不走 Gradle daemon，直接用 SDK + kotlinc 命令行工具，最快
 pwsh -File build-apk.ps1
 
 # 方式二：走 Gradle（等价于 assembleDebug）
 pwsh -File gradle-build.ps1 assembleDebug
 ```
+
+方式一的编译链：`aapt2` 生成 `R.java` → `javac` 编 R.java → `kotlinc` 编全部 `.kt`（classpath 含 android.jar、已编类和 kotlin-stdlib）→ `d8` 合入 stdlib 转 dex → `zipalign` → `apksigner`。
 
 产物 `VellumVoyage.apk`，debug 签名，自用足够；上架应用商店需换正式签名。
 
@@ -82,7 +85,7 @@ Android Studio 打开工程时，`local.properties` 里的 `sdk.dir` 已指向 `
 
 ## 技术取舍
 
-- 目标 API 35 / 最低 API 26，单 Activity + 一个集合型小部件，APK 约 33 KB
+- 目标 API 35 / 最低 API 26，单 Activity + 一个集合型小部件；Kotlin stdlib 打入 dex，APK 约 620 KB
 - 提醒走 `AlarmManager.setExactAndAllowWhileIdle`，被系统降级为非精确闹钟时可能晚几分钟
 - 小部件每 30 分钟自动刷新一次剩余天数，跨零点最多滞后半小时
 - 数据只存本机，无网络权限、无账号、无云同步

@@ -11,6 +11,7 @@ $localRoot = Join-Path $root ".local"
 $sdk       = Join-Path $localRoot "android-sdk"
 $gradle    = Join-Path $localRoot "gradle"
 $gradleHome = Join-Path $localRoot "gradle-home"
+$kotlin    = Join-Path $localRoot "kotlin"
 
 if (Test-Path $sdk) {
     $env:ANDROID_HOME = $sdk
@@ -21,6 +22,11 @@ if (Test-Path $sdk) {
 if (Test-Path $gradleHome) {
     # Gradle 的缓存和 wrapper 都落在项目里，不再写 %USERPROFILE%\.gradle
     $env:GRADLE_USER_HOME = $gradleHome
+}
+
+if (Test-Path $kotlin) {
+    $env:KOTLIN_HOME = $kotlin
+    $env:PATH = (Join-Path $kotlin "bin") + ";" + $env:PATH
 }
 
 # JDK：优先沿用已有的 JAVA_HOME，否则找几处常见安装位置
@@ -57,5 +63,6 @@ if (-not $env:HTTPS_PROXY) {
 
 Write-Host ("ANDROID_HOME    = " + $env:ANDROID_HOME)
 Write-Host ("GRADLE_USER_HOME= " + $env:GRADLE_USER_HOME)
+Write-Host ("KOTLIN_HOME     = " + $env:KOTLIN_HOME)
 Write-Host ("JAVA_HOME       = " + $env:JAVA_HOME)
 Write-Host ("HTTP(S)_PROXY   = " + $env:HTTPS_PROXY)
