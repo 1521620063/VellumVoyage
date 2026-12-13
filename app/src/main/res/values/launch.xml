@@ -1,0 +1,6 @@
+<resources>
+    <color name="launch_paper">#FDFAF1</color>
+    <style name="LaunchTheme" parent="@style/AppTheme">
+        <item name="android:windowBackground">@drawable/launch_screen</item>
+    </style>
+</resources>

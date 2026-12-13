@@ -11,7 +11,11 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.text.InputType
-import android.view.LayoutInflater
+import android.view.*
+import android.widget.*
+import android.graphics.drawable.GradientDrawable
+import android.graphics.Typeface
+import android.app.Dialog
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.EditText
@@ -23,15 +27,52 @@ import java.time.LocalDate
 class MainActivity : Activity() {
 
     private lateinit var listBox: LinearLayout
-    private lateinit var subtitle: TextView
-
+    private var page = 0
+    private var day = LocalDate.now()
+    private lateinit var nav: LinearLayout
+    private lateinit var addTask: TextView
+    private val dark get() = resources.configuration.uiMode and 48 == 32
+    private val paper get() = if (dark) 0xff14201e.toInt() else 0xfffafaf8.toInt()
+    private val ink get() = if (dark) 0xfff4f6ef.toInt() else 0xff192923.toInt()
+    private val jade get() = if (dark) 0xff98d8bc.toInt() else 0xff246349.toInt()
+    private val mute get() = if (dark) 0xffb5c4be.toInt() else 0xff63716b.toInt()
+    private fun shape(color: Int, radius: Int = 0) = GradientDrawable().apply {
+        setColor(color); cornerRadius = dp(radius).toFloat()
+    }
+    private fun column() = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+    private fun strip() = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+    private fun label(value: String, size: Int = 16, color: Int = ink) = TextView(this).apply {
+        text = value; textSize = size.toFloat(); setTextColor(color)
+        gravity = Gravity.CENTER_VERTICAL
+        setPadding(0, dp(5), 0, dp(5))
+    }
+    private fun LinearLayout.flex(v: View) = addView(v, LinearLayout.LayoutParams(0, -2, 1f))
+    private fun section(title: String) {
+        listBox.addView(label(title, 18, jade).apply {
+            setPadding(0, dp(22), 0, dp(8)); typeface = Typeface.DEFAULT_BOLD
+        })
+    }
     override fun onCreate(savedInstanceState: Bundle?) {
+        setTheme(R.style.AppTheme)
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
-        listBox = findViewById(R.id.list)
-        subtitle = findViewById(R.id.subtitle)
-        findViewById<Button>(R.id.add).setOnClickListener { showEdit(null) }
-        findViewById<Button>(R.id.tools).setOnClickListener { tools() }
+        page = savedInstanceState?.getInt("page") ?: 0
+        day = savedInstanceState?.getString("day")?.let { LocalDate.parse(it) } ?: LocalDate.now()
+        val root = column().apply { fitsSystemWindows = true; setBackgroundColor(paper) }
+        val body = FrameLayout(this)
+        listBox = column().apply { setPadding(dp(22),dp(20),dp(22),dp(90)) }
+        body.addView(ScrollView(this).apply { addView(listBox) })
+        addTask = label("＋", 29, paper).apply {
+            gravity = Gravity.CENTER; background = shape(jade, 30); elevation = dp(4).toFloat()
+            contentDescription = "新建待办"; setOnClickListener { showEdit(null) }
+        }
+        body.addView(addTask, FrameLayout.LayoutParams(dp(56),dp(56),Gravity.END or Gravity.BOTTOM).apply {
+            marginEnd = dp(22); bottomMargin = dp(14)
+        })
+        root.addView(body, LinearLayout.LayoutParams(-1,0,1f))
+        root.addView(View(this).apply { setBackgroundColor(0x24888888) }, -1, 1)
+        nav = strip()
+        root.addView(nav)
+        setContentView(root)
         askForPermissions()
     }
 
@@ -61,7 +102,20 @@ class MainActivity : Activity() {
         val exact = Build.VERSION.SDK_INT < 31 || (getSystemService(Context.ALARM_SERVICE) as AlarmManager).canScheduleExactAlarms()
         val options = arrayOf("通知：" + if (enabled) "已开启" else "已关闭",
             "准时提醒：" + if (exact) "已允许" else "未允许，可能延迟", "导出备份", "导入备份", "笺面设置", "检查更新 · ${releases.version}")
-        AlertDialog.Builder(this).setTitle("提醒权限与数据备份").setItems(options) { _, n ->
+        for (n in listOf(4,0,1,3,2,5)) {
+            if (n == 4) section("外观与提醒")
+            if (n == 3) section("数据与版本")
+            val row = strip().apply { minimumHeight = dp(60) }
+            row.flex(label(options[n].substringBefore("：").substringBefore(" · "),17))
+            val detail = when(n) {
+                4 -> "无相"
+                5 -> releases.version
+                else -> options[n].substringAfter("：", "")
+            }
+            row.addView(label("$detail  ›",14,mute))
+            listBox.addView(row)
+            listBox.addView(View(this).apply { setBackgroundColor(0x24888888) },-1,1)
+            row.setOnClickListener {
             try {
                 when (n) {
                     4 -> showSheet()
@@ -78,7 +132,8 @@ class MainActivity : Activity() {
                 android.util.Log.e("MainActivity", "工具页面打开失败: $n", e)
                 toast(if (n == 4) "笺面预览加载失败" else "无法打开系统页面")
             }
-        }.show()
+            }
+        }
     }
 
     private fun toast(message: String) = Toast.makeText(this, message, Toast.LENGTH_LONG).show()
@@ -133,51 +188,102 @@ class MainActivity : Activity() {
         }.start()
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putInt("page",page); outState.putString("day",day.toString())
+        super.onSaveInstanceState(outState)
+    }
+
     private fun render() {
-        val items = ItemStore.loadSorted(this)
-        listBox.removeAllViews()
-
         val today = LocalDate.now()
-        val due = items.count { it.due }
-        subtitle.text = when {
-            items.isEmpty() -> "${today.monthValue}月${today.dayOfMonth}日 · 还没有事项"
-            due == 0 -> "${today.monthValue}月${today.dayOfMonth}日 · 今天没有要做的，歇着"
-            else -> "${today.monthValue}月${today.dayOfMonth}日 · $due 件该做了"
+        listBox.removeAllViews(); nav.removeAllViews()
+        addTask.visibility = if (page == 0) View.VISIBLE else View.GONE
+        listOf("待办","足迹","设置").forEachIndexed { index, title ->
+            val color = if (index == page) jade else mute
+            nav.flex(label(title,13,color).apply {
+                gravity = Gravity.CENTER; minimumHeight = dp(66); isSelected = index == page
+                val icon = getDrawable(listOf(android.R.drawable.ic_menu_agenda, android.R.drawable.ic_menu_recent_history, android.R.drawable.ic_menu_preferences)[index])!!.mutate()
+                icon.setTint(color); icon.setBounds(0,0,dp(23),dp(23))
+                setCompoundDrawables(null,icon,null,null)
+                setOnClickListener {
+                    page = index; day = LocalDate.now(); render()
+                    (listBox.parent as ScrollView).scrollTo(0,0)
+                }
+            })
         }
-
-        val inf = LayoutInflater.from(this)
-        for (item in items) {
-            val row = inf.inflate(R.layout.item_row, listBox, false)
-            val name = row.findViewById<TextView>(R.id.name)
-            val meta = row.findViewById<TextView>(R.id.meta)
-            val status = row.findViewById<TextView>(R.id.status)
-            val done = row.findViewById<Button>(R.id.done)
-
-            name.text = item.name
-            meta.text = item.metaText
-            status.text = item.statusText
-            status.setTextColor(
-                getColor(
-                    when {
-                        item.timed && !item.due -> R.color.status_ok
-                        item.daysLeft < 0 -> R.color.status_overdue
-                        item.daysLeft == 0 -> R.color.status_today
-                        else -> R.color.status_ok
+        val header = FrameLayout(this)
+        if (page == 0) header.addView(ImageView(this).apply {
+            setImageResource(R.drawable.river); if (dark) setColorFilter(jade)
+        }, FrameLayout.LayoutParams(dp(185),dp(104),Gravity.END))
+        header.addView(column().apply {
+            addView(label(listOf("今日","足迹","设置")[page],34).apply { typeface = Typeface.SERIF })
+            if (page == 0) addView(label("${today.monthValue}月${today.dayOfMonth}日  周${"一二三四五六日"[today.dayOfWeek.value-1]}",14,mute))
+        })
+        listBox.addView(header)
+        if (page == 2) return tools()
+        val items = ItemStore.loadSorted(this)
+        if (page == 1) {
+            val week = day.minusDays(day.dayOfWeek.value-1L)
+            val bar = strip()
+            fun arrow(step: Long) = label(if(step < 0) "‹" else "›",26,jade).apply {
+                gravity = Gravity.CENTER; minimumWidth = dp(48)
+                contentDescription = if(step < 0) "上一周" else "下一周"
+                setOnClickListener { day = day.plusWeeks(step); render() }
+            }
+            bar.addView(arrow(-1)); bar.flex(label("${day.year}年${day.monthValue}月",17).apply { gravity = Gravity.CENTER }); bar.addView(arrow(1))
+            listBox.addView(bar)
+            val dates = strip()
+            repeat(7) { i ->
+                val d = week.plusDays(i.toLong())
+                dates.flex(label("${"一二三四五六日"[i]}\n${d.dayOfMonth}",14,if (d == day) paper else ink).apply {
+                    gravity = Gravity.CENTER; minimumHeight = dp(58)
+                    if(d == day) background = shape(jade,18)
+                    setOnClickListener { day = d; render() }
+                })
+            }
+            listBox.addView(dates)
+            section(if(day == today) "今天" else "${day.monthValue}月${day.dayOfMonth}日")
+            val events = items.flatMap { item -> item.history.mapIndexedNotNull { i, date ->
+                if(date.toLong() != day.toEpochDay()) null else item to item.stamps.getOrNull(item.stamps.size-item.history.size+i)
+            } }.sortedByDescending { it.second }
+            if(events.isEmpty()) listBox.addView(label("这一天还没有打卡记录",15,mute))
+            for ((item,stamp) in events) {
+                val row = strip().apply { minimumHeight = dp(62) }
+                row.addView(label("✓   ",18,jade)); row.flex(label(item.name,17))
+                row.addView(label(stamp?.let { item.clock(it,"HH:mm:ss") } ?: "已完成",14,mute))
+                row.setOnClickListener { showRowMenu(item) }; listBox.addView(row)
+            }
+            return
+        }
+        val (due,later) = items.partition { it.due }
+        if(due.isEmpty() && later.none { it.daysLeft == 0 }) {
+            listBox.addView(ImageView(this).apply {
+                setImageResource(R.drawable.river); if(dark) setColorFilter(jade)
+            },-1,dp(155))
+            listBox.addView(label(if(items.isEmpty()) "一笺留白，静待落笔。" else "今日事毕，且听风吟。",18,jade).apply {
+                typeface = Typeface.SERIF; gravity = Gravity.CENTER
+            })
+        }
+        for ((title,group) in listOf("待打卡" to due,"稍后" to later)) {
+            if(group.isEmpty()) continue
+            section(title)
+            for(item in group) {
+                val row = strip().apply { minimumHeight = dp(78) }
+                row.addView(label("◯",23,if(item in due) jade else mute).apply {
+                    contentDescription = "打卡：${item.name}"
+                    setOnClickListener {
+                        val ok = ItemStore.markDone(this@MainActivity,item.id,item.nextDueMillis)
+                        toast(if(ok) "已打卡：${item.name}" else "已经打卡或事项已更新")
+                        render()
                     }
-                )
-            )
-
-            done.setOnClickListener {
-                val ok = ItemStore.markDone(this, item.id, item.nextDueMillis)
-                toast(if (ok) "已打卡：${item.name}" else "已经打卡或事项已更新")
-                render()
+                },dp(48),dp(56))
+                row.flex(column().apply {
+                    addView(label(item.name,18)); addView(label(item.metaText,13,mute))
+                })
+                row.addView(label(item.statusText,13,if(item in due) (if(dark) 0xffffa496.toInt() else 0xffa43b30.toInt()) else mute).apply { maxWidth = dp(90) })
+                row.setOnClickListener { showEdit(item) }
+                row.setOnLongClickListener { showRowMenu(item); true }
+                listBox.addView(row)
             }
-            row.setOnClickListener { showEdit(item) }
-            row.setOnLongClickListener {
-                showRowMenu(item)
-                true
-            }
-            listBox.addView(row)
         }
     }
 
@@ -240,67 +346,96 @@ class MainActivity : Activity() {
         }
         var hour = editing?.hour ?: 19
         var minute = editing?.minute ?: 0
-        val timeIn = Button(this).apply {
-            text = "提醒时间   %02d:%02d".format(hour, minute)
-            setOnClickListener {
-                android.app.TimePickerDialog(this@MainActivity, { _, h, m ->
-                    hour = h
-                    minute = m
-                    text = "提醒时间   %02d:%02d".format(h, m)
-                }, hour, minute, true).show()
-            }
+        val dlg = Dialog(this, android.R.style.Theme_Material_Light_NoActionBar)
+        val screen = column().apply { fitsSystemWindows = true; setBackgroundColor(paper) }
+        val actions = strip().apply { setPadding(pad,dp(10),pad,dp(10)) }
+        val save = label("保存",17,jade).apply { minimumHeight = dp(48) }
+        actions.addView(label("取消",16,mute).apply { minimumHeight = dp(48); setOnClickListener { dlg.dismiss() } })
+        actions.flex(label(if(editing == null) "新建待办" else "编辑待办",19).apply { gravity = Gravity.CENTER; typeface = Typeface.SERIF })
+        actions.addView(save)
+        screen.addView(actions)
+        screen.addView(ScrollView(this).apply { addView(box) })
+        dlg.setContentView(screen)
+        nameIn.apply {
+            textSize = 25f; typeface = Typeface.SERIF; hint = "写下一件事"; setSingleLine()
+            setTextColor(ink); setHintTextColor(mute); backgroundTintList = android.content.res.ColorStateList.valueOf(jade)
         }
-        box.addView(nameIn)
-        val units = android.widget.Spinner(this).apply {
-            adapter = android.widget.ArrayAdapter(this@MainActivity, android.R.layout.simple_spinner_dropdown_item, Item.units)
-            setSelection(editing?.unit ?: 0)
-        }
-        box.addView(LinearLayout(this).apply {
-            addView(TextView(context).apply { text = "每隔" })
-            addView(daysIn, LinearLayout.LayoutParams(0, -2, 1f))
-            addView(units, dp(112), dp(48))
-        })
-        box.addView(timeIn)
+        box.addView(nameIn,-1,dp(84))
+        var unit = editing?.unit ?: 0
         var first: LocalDate? = null
-        val firstButton = Button(this).apply {
-            text = "首次提醒：按间隔计算"
+        val firstButton = label("首次日期　　按周期推算  ›").apply {
+            minimumHeight = dp(64)
             setOnClickListener {
-                val date = first ?: LocalDate.now().plusDays(daysIn.text.toString().toLongOrNull()?.coerceIn(1L, 365L) ?: 7L)
-                android.app.DatePickerDialog(this@MainActivity, { _, y, m, d ->
-                    first = LocalDate.of(y, m + 1, d)
-                    text = "首次提醒：$first"
-                }, date.year, date.monthValue - 1, date.dayOfMonth).apply {
-                    datePicker.minDate = System.currentTimeMillis()
-                    show()
+                val date = first ?: LocalDate.now().plusDays(daysIn.text.toString().toLongOrNull()?.coerceIn(1L,365L) ?: 7L)
+                android.app.DatePickerDialog(this@MainActivity,{ _,y,m,d ->
+                    first = LocalDate.of(y,m+1,d); text = "首次日期　　$first  ›"
+                }, date.year,date.monthValue-1,date.dayOfMonth).apply {
+                    datePicker.minDate = System.currentTimeMillis(); show()
                 }
             }
         }
-        if (editing == null) box.addView(firstButton)
-        val tip = TextView(this).apply {
-            text = "从你打卡的那天开始算，不是固定日期。晚浇一天，下次就整体往后挪一天。"
-            textSize = 12f
-            setTextColor(getColor(R.color.ink_soft))
-            setPadding(0, dp(10), 0, 0)
-        }
-        box.addView(tip)
-        units.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
-            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {}
-            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: android.view.View?, pos: Int, id: Long) {
-                timeIn.visibility = if (pos == 0) 0 else 8
-                firstButton.visibility = timeIn.visibility
-                tip.text = if (pos == 0) "按打卡日期顺延，在指定时刻提醒。" else "从创建或上次打卡时刻起算。系统省电时提醒可能延迟。"
+        if(editing == null) box.addView(firstButton)
+        fun timeLabel() = "提醒时间　　%02d:%02d  ›".format(hour,minute)
+        val timeIn = label(timeLabel()).apply applyTime@ {
+            minimumHeight = dp(64)
+            setOnClickListener {
+                val picker = Dialog(this@MainActivity,if(dark) android.R.style.Theme_Material_Dialog_NoActionBar else android.R.style.Theme_Material_Light_Dialog_NoActionBar)
+                fun wheel(limit: Int, initial: Int) = NumberPicker(picker.context).apply {
+                    minValue = 0; maxValue = limit; value = initial
+                    setFormatter { "%02d".format(it) }; descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
+                }
+                val hours = wheel(23,hour); val minutes = wheel(59,minute)
+                val panel = column().apply { background = shape(paper,24); setPadding(pad,pad,pad,pad) }
+                val bar = strip(); bar.flex(label("选择时间",19))
+                bar.addView(label("完成",17,jade).apply {
+                    minimumHeight = dp(48)
+                    setOnClickListener {
+                        hour = hours.value; minute = minutes.value
+                        this@applyTime.text = timeLabel(); picker.dismiss()
+                    }
+                })
+                panel.addView(bar)
+                panel.addView(strip().apply { flex(hours); addView(label(":",24)); flex(minutes) })
+                picker.setContentView(panel)
+                picker.window?.apply { setGravity(Gravity.BOTTOM); setBackgroundDrawableResource(android.R.color.transparent) }
+                picker.show(); picker.window?.setLayout(-1,-2)
             }
         }
-
-        val dlg = AlertDialog.Builder(this)
-            .setTitle(if (editing == null) "添加一件事" else "编辑")
-            .setView(android.widget.ScrollView(this).apply { addView(box) })
-            .setPositiveButton("保存", null)
-            .setNegativeButton("取消", null)
-            .create()
-
-        dlg.setOnShowListener {
-            dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+        box.addView(timeIn)
+        val counter = strip().apply { minimumHeight = dp(76) }
+        counter.flex(label("重复周期"))
+        fun step(delta: Int) = label(if(delta < 0) "−" else "＋",23,jade).apply {
+            gravity = Gravity.CENTER; minimumWidth = dp(48); minimumHeight = dp(48)
+            setOnClickListener {
+                val current = daysIn.text.toString().toLongOrNull() ?: 1L
+                val limit = if(unit == 0) 365L else 999999L
+                daysIn.setText((current.coerceIn(0,limit)+delta).coerceIn(1,limit).toString())
+            }
+        }
+        daysIn.apply { gravity = Gravity.CENTER; setTextColor(ink); background = null; setSingleLine() }
+        counter.addView(step(-1)); counter.addView(daysIn,dp(82),dp(52)); counter.addView(step(1))
+        box.addView(counter)
+        val tabs = strip().apply { background = shape(0x182d9270,24) }
+        box.addView(tabs)
+        val tip = label("",14,mute).apply { setPadding(0,pad,0,pad) }
+        box.addView(tip)
+        fun select(pos: Int) {
+            unit = pos
+            timeIn.visibility = if(pos == 0) View.VISIBLE else View.GONE
+            firstButton.visibility = timeIn.visibility
+            tip.text = if(pos == 0) "按打卡日期顺延，在指定时刻提醒。" else "从创建或上次打卡时刻起算。系统省电时提醒可能延迟。"
+            for(i in 0..3) (tabs.getChildAt(i) as TextView).apply {
+                isSelected = i == pos; background = if(isSelected) shape(jade,24) else null
+                setTextColor(if(isSelected) paper else ink)
+            }
+        }
+        listOf("天","时","分","秒").forEachIndexed { i,title ->
+            tabs.flex(label(title).apply { gravity = Gravity.CENTER; minimumHeight = dp(48); setOnClickListener { select(i) } })
+        }
+        select(unit)
+        dlg.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        dlg.show()
+        save.setOnClickListener {
                 val name = nameIn.text.toString().trim()
                 if (name.isBlank() || name.length > 80 || name.any { it.isISOControl() }) {
                     nameIn.error = "请输入 1 至 80 个字符的单行名称"
@@ -308,7 +443,7 @@ class MainActivity : Activity() {
                     return@setOnClickListener
                 }
                 val days = daysIn.text.toString().trim().toIntOrNull() ?: 0
-                val unit = units.selectedItemPosition
+
                 if (unit != 0 && days !in 1..999999) {
                     toast("间隔填 1 到 999999")
                     return@setOnClickListener
@@ -338,11 +473,6 @@ class MainActivity : Activity() {
                 dlg.dismiss()
                 render()
             }
-        }
-        dlg.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
-        dlg.show()
-        dlg.getButton(AlertDialog.BUTTON_POSITIVE)?.setTextColor(getColor(R.color.primary))
-        dlg.getButton(AlertDialog.BUTTON_NEGATIVE)?.setTextColor(getColor(R.color.ink_soft))
     }
 
     private fun askForPermissions() {

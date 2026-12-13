@@ -19,6 +19,7 @@
 
         <activity
             android:name=".MainActivity"
+            android:theme="@style/LaunchTheme"
             android:exported="true"
             android:launchMode="singleTask"
             android:label="@string/app_name">
