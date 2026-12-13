@@ -34,13 +34,14 @@ class Sheet(c: Context) {
     }
 
     fun punch(c: Context, id: Int, name: String): RemoteViews {
-        val (w, h) = size(c, id)
-        val compact = h < 145 * c.resources.configuration.fontScale
-        val layout = if (compact && w >= 220) R.layout.widget_punch_wide else R.layout.widget_punch
+        val (_, h) = size(c, id)
+        val line = 32 * c.resources.configuration.fontScale
+        val compact = h < 82 + line
+        val layout = if (compact) R.layout.widget_punch_wide else R.layout.widget_punch
         return RemoteViews(c.packageName, layout).apply {
             setTextViewText(R.id.w_name, name)
             setTextColor(R.id.w_name, text)
-            setInt(R.id.w_name, "setMaxLines", if (compact && w < 220) 1 else 2)
+            setInt(R.id.w_name, "setMaxLines", if (h >= 82 + line * 2) 2 else 1)
             setContentDescription(R.id.check_sheet, "打卡：$name")
         }
     }
