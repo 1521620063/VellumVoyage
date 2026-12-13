@@ -14,6 +14,8 @@ object Alarms {
     private const val GRACE_PREFIX = "grace_"
 
     fun cancel(c: Context, id: Long) {
+        val nm = c.getSystemService(Context.NOTIFICATION_SERVICE) as? android.app.NotificationManager
+        nm?.cancel(requestCode(id))
         val am = c.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
         am.cancel(piFor(c, id))
         clearGrace(c, id)
@@ -32,12 +34,13 @@ object Alarms {
         for (it in ItemStore.load(c)) {
             var whenTime = it.nextDueMillis
             if (whenTime <= now) {
-                // 已逾期：若"每天补一次"的链条还在（下次补提醒时间未到），不动它，
-                // 避免每次打开 App 都把提醒重置成"10 分钟后"造成轰炸。
-                // 用持久化时间戳判断而非 PendingIntent 是否存在——PI 在闹钟取消/触发后
-                // 并不会销毁，重启或被强停后 PI 还在但闹钟已丢，必须能重新补排。
-                if (graceAt(c, it.id) > now) continue
-                whenTime = now + 10 * 60 * 1000L
+                // 系统闹钟可能已丢失，按原时间恢复，避免反复顺延。
+                val pending = graceAt(c, it.id)
+                if (pending > now) {
+                    set(c, it.id, pending)
+                    continue
+                }
+                whenTime = if (it.timed) now else now + 10 * 60 * 1000L
                 setGrace(c, it.id, whenTime)
             } else {
                 clearGrace(c, it.id)
@@ -52,6 +55,13 @@ object Alarms {
         val whenTime = dt.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
         setGrace(c, it.id, whenTime)
         set(c, it.id, whenTime)
+    }
+
+    fun snooze(c: Context, item: Item) {
+        val at = System.currentTimeMillis() + 3600000L
+        cancel(c, item.id)
+        setGrace(c, item.id, at)
+        set(c, item.id, at)
     }
 
     private fun set(c: Context, id: Long, whenTime: Long) {

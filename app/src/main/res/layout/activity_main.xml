@@ -67,14 +67,13 @@
             android:textSize="15sp"
             android:letterSpacing="0.02" />
 
-        <TextView
+        <Button
+            android:id="@+id/tools"
+            style="?android:attr/borderlessButtonStyle"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:textSize="10sp"
-            android:textColor="@color/ink_faint"
-            android:gravity="center"
-            android:text="云笺渡 v1.0" />
+            android:layout_height="48dp"
+            android:textColor="@color/primary"
+            android:text="提醒权限 · 数据备份 · 笺面设置" />
 
         <TextView
             android:layout_width="match_parent"
@@ -84,6 +83,6 @@
             android:textColor="@color/ink_faint"
             android:gravity="center"
             android:lineSpacingExtra="2dp"
-            android:text="桌面上长按空白处 → 小部件 → 安卓小部件 → 云笺渡 · 待办，点条目即打卡" />
+            android:text="桌面上长按空白处 → 小部件 → 安卓小部件 → 云笺渡 · 待办，点右侧勾号打卡" />
     </LinearLayout>
 </FrameLayout>

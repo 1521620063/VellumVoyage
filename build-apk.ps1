@@ -77,7 +77,9 @@ if ($LASTEXITCODE -ne 0) { throw "d8 失败" }
 
 Write-Host "5/6 组装 APK"
 Copy-Item (Join-Path $Out "base.apk") (Join-Path $Out "unsigned.apk") -Force
-& (Join-Path $JavaHome "bin\jar.exe") uf (Join-Path $Out "unsigned.apk") -C $Dex "classes.dex"
+$jarTool = Join-Path $JavaHome "bin\jar.exe"
+if (-not (Test-Path $jarTool)) { $jarTool = (Get-Command jar.exe -ErrorAction Stop).Source }
+& $jarTool uf (Join-Path $Out "unsigned.apk") -C $Dex "classes.dex"
 if ($LASTEXITCODE -ne 0) { throw "jar 打包失败" }
 & (Join-Path $Bt "zipalign.exe") -f 4 (Join-Path $Out "unsigned.apk") (Join-Path $Out "aligned.apk")
 if ($LASTEXITCODE -ne 0) { throw "zipalign 失败" }
@@ -100,6 +102,8 @@ $apk = Join-Path $Root "VellumVoyage.apk"
     --ks $ks --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey `
     --out $apk (Join-Path $Out "aligned.apk")
 if ($LASTEXITCODE -ne 0) { throw "签名失败" }
+& (Join-Path $Bt "apksigner.bat") verify --verbose $apk
+if ($LASTEXITCODE -ne 0) { throw "签名验证失败" }
 
 Write-Host ""
 Write-Host ("构建完成: " + $apk)

@@ -1,38 +1,13 @@
-<?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/widget_row_root"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="horizontal"
-    android:gravity="center_vertical"
-    android:paddingTop="9dp"
-    android:paddingBottom="9dp"
-    android:paddingLeft="4dp"
-    android:paddingRight="4dp">
-
-    <TextView
-        android:id="@+id/w_name"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:textSize="14sp"
-        android:textColor="@color/ink"
-        android:text="浇水 · 3天组" />
-
-    <TextView
-        android:id="@+id/w_status"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginLeft="10dp"
-        android:paddingLeft="12dp"
-        android:paddingRight="12dp"
-        android:paddingTop="5dp"
-        android:paddingBottom="5dp"
-        android:background="@drawable/bg_chip_ok"
-        android:textSize="11sp"
-        android:textStyle="bold"
-        android:textColor="@color/status_ok"
-        android:text="3天后" />
+    android:id="@+id/widget_row_root" android:orientation="vertical"
+    android:layout_width="match_parent" android:layout_height="wrap_content">
+    <LinearLayout android:id="@+id/line_sheet" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+        <TextView android:id="@+id/w_name" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textSize="16sp" />
+        <TextView android:id="@+id/w_status" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginStart="6dp" android:maxLines="1" android:textSize="14sp" android:textStyle="bold" />
+        <TextView android:id="@+id/check_sheet" android:layout_width="42dp" android:layout_height="match_parent"
+            android:gravity="center" android:text="✓" android:textSize="20sp" android:background="?android:attr/selectableItemBackground" />
+    </LinearLayout>
+    <ImageView android:id="@+id/rule_sheet" android:layout_width="match_parent" android:layout_height="1px" />
 </LinearLayout>
