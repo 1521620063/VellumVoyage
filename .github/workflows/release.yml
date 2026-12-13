@@ -1,0 +1,25 @@
+name: Publish signed Android package
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify signed APK and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd distribution
+          sha256sum -c VellumVoyage.apk.sha256
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$tools/apksigner" verify VellumVoyage.apk
+          "$tools/aapt" dump badging VellumVoyage.apk > badging.txt
+          head -1 badging.txt | grep -F "name='com.han.velumvoyage'" | grep -F "versionName='${GITHUB_REF_NAME#v}'"
+          gh release create "$GITHUB_REF_NAME" VellumVoyage.apk VellumVoyage.apk.sha256 --verify-tag --title "云笺渡 $GITHUB_REF_NAME" --notes-file notes.md --latest

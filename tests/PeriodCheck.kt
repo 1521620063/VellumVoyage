@@ -1,7 +1,12 @@
 import com.han.velumvoyage.Item
+import com.han.velumvoyage.newer
 import com.han.velumvoyage.dueQueue
 
 fun main() {
+    check(newer("v1.10.0", "1.9.9"))
+    check(!newer("1.0.0", "1.0.0"))
+    check(!newer("v0.9.9", "1.0.0"))
+    check(runCatching { newer("v1.2.0-beta", "1.0.0") }.isFailure)
     val start = 1700000000000L
     for ((unit, scale) in listOf(1 to 3600000L, 2 to 60000L, 3 to 1000L)) {
         val item = Item(unit = unit, amount = 2, start = start)

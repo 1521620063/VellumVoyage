@@ -42,16 +42,30 @@ class MainActivity : Activity() {
         render()
     }
 
+    private val releases by lazy { Releases(this) }
+    var started = false
+        private set
+    override fun onStart() {
+        super.onStart()
+        started = true
+        releases.check(false)
+    }
+    override fun onStop() {
+        started = false
+        super.onStop()
+    }
+
     private fun tools() {
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
         val enabled = nm.areNotificationsEnabled() && nm.getNotificationChannel("velumvoyage_remind")?.importance != 0
         val exact = Build.VERSION.SDK_INT < 31 || (getSystemService(Context.ALARM_SERVICE) as AlarmManager).canScheduleExactAlarms()
         val options = arrayOf("通知：" + if (enabled) "已开启" else "已关闭",
-            "准时提醒：" + if (exact) "已允许" else "未允许，可能延迟", "导出备份", "导入备份", "笺面设置")
+            "准时提醒：" + if (exact) "已允许" else "未允许，可能延迟", "导出备份", "导入备份", "笺面设置", "检查更新 · ${releases.version}")
         AlertDialog.Builder(this).setTitle("提醒权限与数据备份").setItems(options) { _, n ->
             try {
                 when (n) {
                     4 -> showSheet()
+                    5 -> releases.check(true)
                     0 -> startActivity(Intent("android.settings.APP_NOTIFICATION_SETTINGS")
                         .putExtra("android.provider.extra.APP_PACKAGE", packageName))
                     1 -> if (Build.VERSION.SDK_INT >= 31) startActivity(Intent("android.settings.REQUEST_SCHEDULE_EXACT_ALARM", Uri.parse("package:$packageName")))
@@ -220,14 +234,21 @@ class MainActivity : Activity() {
             if (editing != null) setText(editing.name)
         }
         val daysIn = EditText(this).apply {
-            hint = "隔几天一次，例如 3"
+            hint = "间隔"
             inputType = InputType.TYPE_CLASS_NUMBER
             setText((if (editing?.timed == true) editing.amount else editing?.intervalDays ?: 7).toString())
         }
-        val timeIn = EditText(this).apply {
-            hint = "每天几点提醒，24 小时制，例如 19:00"
-            inputType = InputType.TYPE_CLASS_DATETIME
-            setText(editing?.let { String.format("%02d:%02d", it.hour, it.minute) } ?: "19:00")
+        var hour = editing?.hour ?: 19
+        var minute = editing?.minute ?: 0
+        val timeIn = Button(this).apply {
+            text = "提醒时间   %02d:%02d".format(hour, minute)
+            setOnClickListener {
+                android.app.TimePickerDialog(this@MainActivity, { _, h, m ->
+                    hour = h
+                    minute = m
+                    text = "提醒时间   %02d:%02d".format(h, m)
+                }, hour, minute, true).show()
+            }
         }
         box.addView(nameIn)
         val units = android.widget.Spinner(this).apply {
@@ -281,8 +302,9 @@ class MainActivity : Activity() {
         dlg.setOnShowListener {
             dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val name = nameIn.text.toString().trim()
-                if (name.isEmpty()) {
-                    Toast.makeText(this, "给它起个名字", Toast.LENGTH_SHORT).show()
+                if (name.isBlank() || name.length > 80 || name.any { it.isISOControl() }) {
+                    nameIn.error = "请输入 1 至 80 个字符的单行名称"
+                    nameIn.requestFocus()
                     return@setOnClickListener
                 }
                 val days = daysIn.text.toString().trim().toIntOrNull() ?: 0
@@ -295,20 +317,13 @@ class MainActivity : Activity() {
                     Toast.makeText(this, "天数填 1 到 365", Toast.LENGTH_SHORT).show()
                     return@setOnClickListener
                 }
-                var hour = 19
-                var minute = 0
-                val t = timeIn.text.toString().trim().replace("：", ":").replace(".", ":")
-                try {
-                    val parts = if (unit == 0) t.split(":") else listOf("${editing?.hour ?: 19}", "${editing?.minute ?: 0}")
-                    hour = parts[0].trim().toInt()
-                    if (parts.size > 1) minute = parts[1].trim().toInt()
-                    if (hour < 0 || hour > 23 || minute < 0 || minute > 59) throw IllegalArgumentException()
-                } catch (_: Exception) {
-                    Toast.makeText(this, "时间写成 19:00 这样", Toast.LENGTH_SHORT).show()
+                val date = first?.takeIf { unit == 0 }
+                if (date != null && !date.atTime(hour, minute).isAfter(java.time.LocalDateTime.now())) {
+                    toast("首次提醒已过，请重新选择日期或时间")
                     return@setOnClickListener
                 }
 
-                val item = editing?.copy() ?: Item(firstDue = first?.toEpochDay()?.toInt())
+                val item = editing?.copy() ?: Item(firstDue = date?.toEpochDay()?.toInt())
                 if (editing == null) {
                     item.id = ItemStore.nextId(this)
                     item.lastDoneEpochDay = LocalDate.now().toEpochDay().toInt()

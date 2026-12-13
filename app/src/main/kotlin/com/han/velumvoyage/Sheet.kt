@@ -13,18 +13,16 @@ class Sheet(c: Context) {
     private val prefs = c.getSharedPreferences("sheet", Context.MODE_PRIVATE)
     var theme = prefs.getInt("theme", 0)
     var transparency = prefs.getInt("transparency", 72)
-    var density = prefs.getInt("density", 0)
     var ink = prefs.getInt("ink", 0)
     var art = prefs.getBoolean("art", true)
     var title = prefs.getBoolean("title", true)
     var date = prefs.getBoolean("date", true)
     var shadow = prefs.getBoolean("shadow", true)
-    var lines = prefs.getBoolean("lines", false)
 
     fun save() = prefs.edit().putInt("theme", theme).putInt("transparency", transparency)
-        .putInt("density", density).putInt("ink", ink).putBoolean("art", art)
+        .putInt("ink", ink).putBoolean("art", art)
         .putBoolean("title", title).putBoolean("date", date).putBoolean("shadow", shadow)
-        .putBoolean("lines", lines).apply()
+        .apply()
 
     private val light get() = ink == 1 || (ink == 0 && theme != 1)
     private val text get() = if (light) 0xFFFFFAEE.toInt() else 0xFF192E2B.toInt()
@@ -40,7 +38,7 @@ class Sheet(c: Context) {
         return (if (w > 0) w else 180) to (if (h > 0) h else 140)
     }
 
-    fun root(c: Context, id: Int): RemoteViews {
+    fun root(c: Context, id: Int, active: Boolean): RemoteViews {
         val (w, h) = size(c, id)
         val narrow = w < 198 * c.resources.configuration.fontScale
         val side = c.px(if (narrow) 9 else 14)
@@ -48,13 +46,24 @@ class Sheet(c: Context) {
         val d = LocalDate.now()
         return RemoteViews(c.packageName, if (shadow) R.layout.widget_root_shadow else R.layout.widget_root).apply {
             setViewPadding(R.id.content_sheet, side, edge, side, edge)
-            val alpha = if (theme == 2) 0 else (100 - transparency) * 255 / 100
+            val alpha = if (active) 196 else if (theme == 2) 0 else (100 - transparency) * 255 / 100
             val bitmap = android.graphics.Bitmap.createBitmap(w.coerceIn(100, 640), h.coerceIn(80, 640), android.graphics.Bitmap.Config.ARGB_8888)
             val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
             paint.color = (alpha shl 24) or (if (theme == 1) 0xFFF9EB else 0x142D30)
+            if (active) {
+                val frost = android.graphics.BitmapFactory.decodeResource(c.resources, R.drawable.frost)
+                val shader = android.graphics.BitmapShader(frost, android.graphics.Shader.TileMode.CLAMP, android.graphics.Shader.TileMode.CLAMP)
+                shader.setLocalMatrix(android.graphics.Matrix().apply {
+                    setScale(bitmap.width.toFloat() / frost.width, bitmap.height.toFloat() / frost.height)
+                })
+                paint.shader = shader
+                paint.isFilterBitmap = true
+                paint.colorFilter = android.graphics.PorterDuffColorFilter(if (light) 0xB8113638.toInt() else 0x9AFFF8E8.toInt(), android.graphics.PorterDuff.Mode.SRC_ATOP)
+            }
+            setViewVisibility(R.id.widget_header, visible(!active))
             android.graphics.Canvas(bitmap).drawRoundRect(0f, 0f, bitmap.width.toFloat(), bitmap.height.toFloat(), 20f, 20f, paint)
             setImageViewBitmap(R.id.paper, bitmap)
-            setViewVisibility(R.id.ferry, visible(art && theme != 2 && w >= 175))
+            setViewVisibility(R.id.ferry, visible(!active && art && theme != 2 && w >= 175))
             setInt(R.id.ferry, "setImageAlpha", 105)
             setViewVisibility(R.id.title_sheet, visible(title))
             setViewVisibility(R.id.seal, visible(title && !narrow && theme != 2))
@@ -63,33 +72,18 @@ class Sheet(c: Context) {
         }
     }
 
-    private fun rowHeight(c: Context): Int = maxOf(when (density) { 1 -> 34; 2 -> 48; else -> 38 },
-        (26 * c.resources.configuration.fontScale).roundToInt() + 6)
-
-    fun row(c: Context, id: Int, name: String, days: Int, timedStatus: String? = null): RemoteViews {
-        val status = timedStatus ?: when { days < 0 -> "逾期${-days}天"; days == 0 -> "今日"; days == 1 -> "明日"; else -> "${days}天后" }
-        val color = when {
-            days < 0 -> if (light) 0xFFFF9485 else 0xFF9B3027
-            days == 0 -> if (light) 0xFFF4D18A else 0xFF805008
-            days == 1 -> if (light) 0xFFA8DECD else 0xFF146652
-            else -> if (light) 0xFFE2EEEB else 0xFF304D47
-        }
-        return RemoteViews(c.packageName, if (shadow) R.layout.widget_row_shadow else R.layout.widget_row).apply {
-            val pad = c.px(((rowHeight(c) - 26 * c.resources.configuration.fontScale) / 2).toInt().coerceAtLeast(1))
-            setViewPadding(R.id.line_sheet, 0, pad, 0, pad)
-            setTextColor(R.id.check_sheet, text)
-            setContentDescription(R.id.check_sheet, "完成$name")
-            setViewVisibility(R.id.w_status, visible(size(c, id).first >= 178 * c.resources.configuration.fontScale))
+    fun punch(c: Context, id: Int, name: String): RemoteViews {
+        val (w, h) = size(c, id)
+        val compact = h < 130 * c.resources.configuration.fontScale
+        return RemoteViews(c.packageName, R.layout.widget_punch).apply {
             setTextViewText(R.id.w_name, name)
             setTextColor(R.id.w_name, text)
-            setTextViewText(R.id.w_status, status)
-            setTextColor(R.id.w_status, color.toInt())
-            setViewVisibility(R.id.rule_sheet, visible(lines))
-            setInt(R.id.rule_sheet, "setBackgroundColor", if (light) 0x45FFFFFF else 0x45142D30)
+            setInt(R.id.w_name, "setMaxLines", if (compact) 1 else 2)
+            setViewPadding(R.id.w_name, 0, 0, 0, c.px(if (compact) 0 else 8))
+            setContentDescription(R.id.check_sheet, "打卡：$name")
         }
     }
 }
-
 fun Activity.showSheet() {
     val sheet = Sheet(this)
     val pad = (16 * resources.displayMetrics.density).roundToInt()
@@ -152,7 +146,6 @@ fun Activity.showSheet() {
     }
     panel.addView(label)
     panel.addView(slider)
-    choices(listOf("自适应", "紧凑", "舒展"), sheet.density) { sheet.density = it }
     choices(listOf("随主题", "白字", "黑字"), sheet.ink) { sheet.ink = it }
     fun toggle(name: String, checked: Boolean, change: (Boolean) -> Unit) {
         panel.addView(CheckBox(this).apply {
@@ -165,7 +158,6 @@ fun Activity.showSheet() {
     toggle("标题与印章", sheet.title) { sheet.title = it }
     toggle("日期", sheet.date) { sheet.date = it }
     toggle("文字阴影", sheet.shadow) { sheet.shadow = it }
-    toggle("行间分隔线", sheet.lines) { sheet.lines = it }
     sync()
     draw()
     AlertDialog.Builder(this).setTitle("笺面设置")
