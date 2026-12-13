@@ -59,7 +59,9 @@ class Releases(private val activity: MainActivity) {
     }
 
     private fun message(text: String) = Toast.makeText(activity, text, Toast.LENGTH_SHORT).show()
+    private val downloads = Updates(activity)
     fun check(manual: Boolean) {
+        if (downloads.resume(manual)) return
         if (dialog?.isShowing == true) return
         if (manual) { report = true; message("正在检查更新…") }
         if (busy) return
@@ -77,11 +79,10 @@ class Releases(private val activity: MainActivity) {
                     if (feedback) message("已是最新版本 $version")
                 } else {
                     dialog = AlertDialog.Builder(activity).setTitle("云笺渡 · 发现新版本 ${release.tag}")
-                        .setMessage("当前版本 $version\n${release.notes}\n是否前往 GitHub 下载更新？")
+                        .setMessage("当前版本 $version\n${release.notes}\n是否下载更新？")
                         .setNegativeButton("暂不更新", null)
-                        .setPositiveButton("前往更新") { _, _ ->
-                            try { activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(release.url))) }
-                            catch (_: Exception) { message("未能打开下载页面，请检查浏览器") }
+                        .setPositiveButton("立即下载") { _, _ ->
+                            downloads.start(release.tag)
                         }.show()
                 }
             }
