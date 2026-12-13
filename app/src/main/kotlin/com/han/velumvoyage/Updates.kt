@@ -16,7 +16,7 @@ class Updates(private val a: MainActivity) {
     private val current get() = prefs.getLong("id", -1)
     private val tag get() = prefs.getString("tag", "").orEmpty()
     private val version = a.packageManager.getPackageInfo(a.packageName, 0).versionName!!
-    private var watching = false
+    private var watching = -1L
     private var hidden = false
     private var window: AlertDialog? = null
     private var bar: ProgressBar? = null
@@ -68,8 +68,8 @@ class Updates(private val a: MainActivity) {
         val t = tag
         if (!newer(t, version)) { clear(); return false }
         if (manual) progress()
-        if (watching || window?.isShowing == true && !manual) return true
-        watching = true
+        if (watching == id || window?.isShowing == true && !manual) return true
+        watching = id
         Thread {
             val start = android.os.SystemClock.elapsedRealtime()
             var initial = -1L
@@ -108,7 +108,7 @@ class Updates(private val a: MainActivity) {
                 error("missing download")
             }
             a.runOnUiThread {
-                watching = false
+                if (watching == id) watching = -1L
                 if (current != id || a.isDestroyed) return@runOnUiThread
                 window?.dismiss()
                 if (!a.started || a.isFinishing) return@runOnUiThread
