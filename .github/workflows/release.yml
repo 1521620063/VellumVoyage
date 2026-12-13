@@ -1,19 +1,23 @@
 name: Publish signed Android package
 on:
   push:
+    branches: [main]
     tags: ['v*']
 permissions:
   contents: write
 jobs:
   publish:
+    if: startsWith(github.ref, 'refs/tags/v') || github.event.head_commit.message == 'Publish initial v1.0.0 from existing tag'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.0' }}
           persist-credentials: false
       - name: Verify signed APK and publish
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.0' }}
         run: |
           set -euo pipefail
           cd distribution
@@ -21,5 +25,5 @@ jobs:
           tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$tools/apksigner" verify VellumVoyage.apk
           "$tools/aapt" dump badging VellumVoyage.apk > badging.txt
-          head -1 badging.txt | grep -F "name='com.han.velumvoyage'" | grep -F "versionName='${GITHUB_REF_NAME#v}'"
-          gh release create "$GITHUB_REF_NAME" VellumVoyage.apk VellumVoyage.apk.sha256 --verify-tag --title "云笺渡 $GITHUB_REF_NAME" --notes-file notes.md --latest
+          head -1 badging.txt | grep -F "name='com.han.velumvoyage'" | grep -F "versionName='${TAG#v}'"
+          gh release create "$TAG" VellumVoyage.apk VellumVoyage.apk.sha256 --verify-tag --title "云笺渡 $TAG" --notes-file notes.md --latest
