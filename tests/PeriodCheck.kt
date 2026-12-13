@@ -3,6 +3,8 @@ import com.han.velumvoyage.newer
 import com.han.velumvoyage.dueQueue
 
 fun main() {
+    check((0L..31L).map { com.han.velumvoyage.verseAt(it * 1800000L) }.distinct().size == 32)
+    check(com.han.velumvoyage.verseAt(0) == com.han.velumvoyage.verseAt(1799999))
     check(newer("v1.10.0", "1.9.9"))
     check(!newer("1.0.0", "1.0.0"))
     check(!newer("v0.9.9", "1.0.0"))
