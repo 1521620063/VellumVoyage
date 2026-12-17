@@ -202,7 +202,7 @@ class MainActivity : Activity() {
             nav.flex(label(title,13,color).apply {
                 gravity = Gravity.CENTER; minimumHeight = dp(66); isSelected = index == page
                 val icon = getDrawable(listOf(android.R.drawable.ic_menu_agenda, android.R.drawable.ic_menu_recent_history, android.R.drawable.ic_menu_preferences)[index])!!.mutate()
-                icon.setTint(color); icon.setBounds(0,0,dp(23),dp(23))
+                icon.setTint(color); icon.setBounds(0,0,dp(30),dp(30))
                 setCompoundDrawables(null,icon,null,null)
                 setOnClickListener {
                     page = index; day = LocalDate.now(); render()
