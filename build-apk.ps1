@@ -51,7 +51,7 @@ Write-Host "2/6 链接资源并生成 R.java (aapt2 link)"
     -R (Join-Path $Out "res.zip") `
     --java $Gen `
     --min-sdk-version 26 --target-sdk-version 35 `
-    --version-code 5 --version-name "1.1.0" `
+    --version-code 6 --version-name "1.1.1" `
     --auto-add-overlay
 if ($LASTEXITCODE -ne 0) { throw "aapt2 link 失败" }
 
