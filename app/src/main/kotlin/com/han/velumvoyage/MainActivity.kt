@@ -197,18 +197,32 @@ class MainActivity : Activity() {
         val today = LocalDate.now()
         listBox.removeAllViews(); nav.removeAllViews()
         addTask.visibility = if (page == 0) View.VISIBLE else View.GONE
+        val navIcons = intArrayOf(R.drawable.ic_nav_todo, R.drawable.ic_nav_trail, R.drawable.ic_nav_settings)
         listOf("待办","足迹","设置").forEachIndexed { index, title ->
-            val color = if (index == page) jade else mute
-            nav.flex(label(title,13,color).apply {
-                gravity = Gravity.CENTER; minimumHeight = dp(66); isSelected = index == page
-                val icon = getDrawable(listOf(android.R.drawable.ic_menu_agenda, android.R.drawable.ic_menu_recent_history, android.R.drawable.ic_menu_preferences)[index])!!.mutate()
-                icon.setTint(color); icon.setBounds(0,0,dp(30),dp(30))
-                setCompoundDrawables(null,icon,null,null)
+            val active = index == page
+            val color = if (active) jade else mute
+            val item = column().apply {
+                gravity = Gravity.CENTER; minimumHeight = dp(66); isSelected = active
+                contentDescription = title
                 setOnClickListener {
                     page = index; day = LocalDate.now(); render()
                     (listBox.parent as ScrollView).scrollTo(0,0)
                 }
+            }
+            // 选中页的图标托一枚淡青墨晕，未选中留白
+            val wash = (color and 0x00FFFFFF) or (if (dark) 0x26000000 else 0x1F000000)
+            item.addView(ImageView(this).apply {
+                setImageResource(navIcons[index])
+                setColorFilter(color)
+                scaleType = ImageView.ScaleType.CENTER_INSIDE
+                if (active) background = shape(wash, 15)
+            }, LinearLayout.LayoutParams(dp(52), dp(30)).apply { bottomMargin = dp(2) })
+            item.addView(TextView(this).apply {
+                text = title; textSize = 12.5f; setTextColor(color)
+                gravity = Gravity.CENTER_HORIZONTAL; letterSpacing = 0.12f
+                typeface = if (active) Typeface.create("sans-serif-medium", Typeface.NORMAL) else Typeface.DEFAULT
             })
+            nav.flex(item)
         }
         val header = FrameLayout(this)
         if (page == 0) header.addView(ImageView(this).apply {

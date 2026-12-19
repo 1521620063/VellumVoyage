@@ -1,0 +1,34 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- 周历：圆角历页，双环，页眉一线，页内一枚落墨勾 -->
+    <path
+        android:strokeColor="#FF000000"
+        android:strokeWidth="1.65"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M7.2,5.2 H16.8 A2.4,2.4 0 0 1 19.2,7.6 V17.8 A2.4,2.4 0 0 1 16.8,20.2 H7.2 A2.4,2.4 0 0 1 4.8,17.8 V7.6 A2.4,2.4 0 0 1 7.2,5.2 Z" />
+    <path
+        android:strokeColor="#FF000000"
+        android:strokeWidth="1.65"
+        android:strokeLineCap="round"
+        android:pathData="M8.9,3.1 V6.9" />
+    <path
+        android:strokeColor="#FF000000"
+        android:strokeWidth="1.65"
+        android:strokeLineCap="round"
+        android:pathData="M15.1,3.1 V6.9" />
+    <path
+        android:strokeColor="#FF000000"
+        android:strokeWidth="1.65"
+        android:strokeLineCap="round"
+        android:pathData="M4.8,10.1 H19.2" />
+    <path
+        android:strokeColor="#FF000000"
+        android:strokeWidth="1.65"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M8.6,14.9 L11.0,17.3 L15.6,12.6" />
+</vector>
